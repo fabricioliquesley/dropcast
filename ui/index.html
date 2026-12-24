@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>File Peek</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <main class="panel" id="panel">
+      <header class="header" data-tauri-drag-region>
+        <span class="header-title" data-tauri-drag-region>File Peek</span>
+        <button class="icon-button" id="close" type="button" aria-label="Fechar (Esc)" title="Fechar (Esc)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </button>
+      </header>
+
+      <section class="view" id="empty-view">
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
+          </div>
+          <p class="dropzone-title">Arraste um arquivo para cá</p>
+          <p class="dropzone-sub">ou</p>
+          <button class="button button-primary" id="pick" type="button">Selecionar arquivo</button>
+        </div>
+        <p class="footnote">Só os metadados e os primeiros bytes são lidos.</p>
+      </section>
+
+      <section class="view" id="details-view" hidden>
+        <div class="file-head">
+          <div class="badge" id="badge" aria-hidden="true"></div>
+          <div class="file-head-text">
+            <h1 class="file-name" id="file-name"></h1>
+            <p class="file-kind" id="file-kind"></p>
+          </div>
+        </div>
+
+        <p class="warning" id="warning" role="status" hidden></p>
+
+        <dl class="props">
+          <div class="prop">
+            <dt>Tamanho</dt>
+            <dd><span id="size"></span><span class="sub" id="size-exact"></span></dd>
+          </div>
+          <div class="prop">
+            <dt>Tipo MIME</dt>
+            <dd class="mono" id="mime"></dd>
+          </div>
+          <div class="prop">
+            <dt>Extensão</dt>
+            <dd id="extension"></dd>
+          </div>
+          <div class="prop">
+            <dt>Detectado</dt>
+            <dd id="source"></dd>
+          </div>
+          <div class="prop">
+            <dt>Modificado</dt>
+            <dd id="modified"></dd>
+          </div>
+          <div class="prop prop-stacked">
+            <dt>Local</dt>
+            <dd class="mono path" id="path"></dd>
+          </div>
+        </dl>
+
+        <div class="actions">
+          <button class="button button-ghost" id="clear" type="button">Limpar</button>
+          <button class="button button-primary" id="pick-again" type="button">Escolher outro…</button>
+        </div>
+      </section>
+
+      <div class="drop-overlay" aria-hidden="true">
+        <span>Solte para inspecionar</span>
+      </div>
+
+      <p class="toast" id="toast" role="alert" hidden></p>
+    </main>
+  </body>
+</html>

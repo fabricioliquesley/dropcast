@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissões da janela principal. Sem acesso a fs: a leitura é feita pelos comandos em Rust.",
+  "windows": ["main"],
+  "platforms": ["windows"],
+  "permissions": ["core:default", "core:window:allow-start-dragging"]
+}
