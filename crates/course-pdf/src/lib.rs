@@ -25,7 +25,7 @@ pub use cancel::CancelToken;
 pub use config::{ensure_exists as ensure_config_exists, Settings, DEFAULT_CONFIG};
 pub use deps::{SearchFolders, Toolchain};
 pub use error::{Error, Stage, Tool};
-pub use intake::single_docx;
+pub use intake::{single_docx, suggested_pdf, with_pdf_extension};
 pub use merge::{LopdfMerger, PdfMerger};
 pub use pandoc::{DocumentConverter, OutputFormat, Pandoc};
 pub use pipeline::{convert, Progress, Report, Request, Tools};

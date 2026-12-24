@@ -1,6 +1,6 @@
-//! Validação do que o usuário selecionou ou arrastou (RF-01).
+//! Arquivo de entrada e nome do PDF de saída (RF-01, PRD §2).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::error::Error;
 
@@ -27,6 +27,32 @@ pub fn single_docx(mut paths: Vec<PathBuf>) -> Result<PathBuf, Error> {
         return reject("O arquivo selecionado não existe mais ou não pode ser lido.");
     }
     Ok(path)
+}
+
+/// Destino sugerido: mesma pasta e nome-base do documento, com extensão `.pdf`.
+///
+/// ```
+/// let pdf = course_pdf::suggested_pdf("cursos/rust.v2.docx".as_ref());
+/// assert_eq!(pdf, std::path::Path::new("cursos/rust.v2.pdf"));
+/// ```
+pub fn suggested_pdf(source: &Path) -> PathBuf {
+    source.with_extension("pdf")
+}
+
+/// Acrescenta `.pdf` ao nome digitado sem trocar o que o usuário escreveu.
+///
+/// ```
+/// let pdf = course_pdf::with_pdf_extension("curso v1.2".into());
+/// assert_eq!(pdf, std::path::Path::new("curso v1.2.pdf"));
+/// ```
+pub fn with_pdf_extension(path: PathBuf) -> PathBuf {
+    let extension = path.extension().unwrap_or_default();
+    if extension.eq_ignore_ascii_case("pdf") {
+        return path;
+    }
+    let mut name = path.into_os_string();
+    name.push(".pdf");
+    name.into()
 }
 
 #[cfg(test)]
