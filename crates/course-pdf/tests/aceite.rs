@@ -221,6 +221,21 @@ fn ca12_custom_template_applies_to_every_part() {
 
 #[test]
 #[ignore = "exige Pandoc, Typst e pdftotext"]
+fn ca12_example_template_keeps_titles_and_order() {
+    let session = Session::new();
+    let template = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../exemplos/template-ca12.typ");
+    let config = session.write_config(&format!("template = '{}'", template.display()));
+    assert_success(&session.convert(&fixture("referencia"), &["--config", &config]));
+    let pages = session.pages();
+    let starts = ["ABERTURA", "LIÇÃO1Lição01", "LIÇÃO2Uso", "LIÇÃO3Exercícios"];
+    assert_eq!(pages.len(), starts.len());
+    for (page, start) in pages.iter().zip(starts) {
+        assert!(page.starts_with(start), "{page}");
+    }
+}
+
+#[test]
+#[ignore = "exige Pandoc, Typst e pdftotext"]
 fn malformed_docx_is_reported_as_a_reading_failure() {
     let session = Session::new();
     let broken = session.path("quebrado.docx");

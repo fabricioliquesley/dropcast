@@ -69,6 +69,9 @@ vez para cada parte:
   imagens ou importações relativas a ele não são encontradas.
 - A redução de imagens largas é feita pelo template padrão. Mantenha essa regra na cópia.
 
+[`exemplos/template-ca12.typ`](exemplos/template-ca12.typ) é um exemplo pronto, com
+visual bem diferente do padrão. Serve para conferir o CA-12.
+
 ## Limites de fidelidade
 
 - **Numeração automática do Word** (listas multinível ligadas ao `Título 1`) não vai
@@ -114,7 +117,7 @@ conteúdo do curso.
 
 | CA | Automatizado | Passo manual no Windows |
 |---|---|---|
-| 01, 02, 03, 12 | `tests/aceite.rs` | — |
+| 01, 02, 03 | `tests/aceite.rs` | — |
 | 04 | `intake.rs` (doctest) | Arrastar dois arquivos: aviso, nada é selecionado |
 | 05 | `aceite.rs`, `config.rs`, `deps.rs` | — |
 | 06 | — | Fechar a gaveta durante a conversão e reabrir pela bandeja |
@@ -123,5 +126,6 @@ conteúdo do curso.
 | 09 | `aceite.rs`, `pipeline_tests.rs`, `retention.rs` | — |
 | 10 | `config.rs` | Editar o `config.toml` durante uma conversão |
 | 11 | `aceite.rs`, `publish.rs` | Recusar e aceitar a substituição no “Salvar como” |
+| 12 | `aceite.rs` | Apontar `template` para `exemplos/template-ca12.typ` e comparar com o PDF padrão |
 
 Confira também “Sair” na bandeja durante uma conversão, que deve pedir confirmação.
