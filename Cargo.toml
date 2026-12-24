@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/course-pdf", "crates/file-info", "src-tauri"]
+members = ["crates/course-pdf", "src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

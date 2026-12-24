@@ -2,7 +2,7 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::AppHandle;
 
-use crate::popover;
+use crate::{conversion, popover};
 
 const MENU_OPEN: &str = "open";
 const MENU_QUIT: &str = "quit";
@@ -14,13 +14,13 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(app, &[&open, &separator, &quit])?;
 
     let mut builder = TrayIconBuilder::with_id("main")
-        .tooltip("File Peek")
+        .tooltip("Conversor de Cursos")
         .menu(&menu)
         // Clique esquerdo alterna o popover, direito abre o menu.
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
             MENU_OPEN => popover::show(app, None),
-            MENU_QUIT => app.exit(0),
+            MENU_QUIT => conversion::quit(app),
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
