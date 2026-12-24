@@ -4,5 +4,10 @@ mod ast;
 mod cancel;
 mod error;
 mod isolate;
+mod merge;
+mod pandoc;
 mod process;
 mod split;
+mod typst_render;
+#[cfg(test)]
+mod test_support;
