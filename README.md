@@ -95,6 +95,8 @@ cargo tauri dev -- -- --show                              # abre já com a gavet
 cargo tauri build                                         # .msi e .exe em target/release/bundle
 ```
 
+O instalador não é assinado, então o SmartScreen do Windows avisa na instalação.
+
 Os testes de aceite usam Pandoc, Typst e `pdftotext` (Poppler) reais no `PATH`. A CLI
 aceita `--config config.toml` e `--substituir`; sem esta, nunca troca um PDF existente.
 
@@ -117,7 +119,7 @@ conteúdo do curso.
 | 05 | `aceite.rs`, `config.rs`, `deps.rs` | — |
 | 06 | — | Fechar a gaveta durante a conversão e reabrir pela bandeja |
 | 07 | `aceite.rs`, `pipeline_tests.rs` | “Ver detalhes” › “Copiar detalhes” e colar |
-| 08 | `process.rs` (Unix), `pipeline_tests.rs`, `session.rs` | Cancelar com PDF existente no destino |
+| 08 | `aceite.rs`, `process.rs`, `pipeline_tests.rs`, `session.rs` | Cancelar com PDF existente no destino |
 | 09 | `aceite.rs`, `pipeline_tests.rs`, `retention.rs` | — |
 | 10 | `config.rs` | Editar o `config.toml` durante uma conversão |
 | 11 | `aceite.rs`, `publish.rs` | Recusar e aceitar a substituição no “Salvar como” |
