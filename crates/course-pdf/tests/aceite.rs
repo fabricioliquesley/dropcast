@@ -229,3 +229,41 @@ fn malformed_docx_is_reported_as_a_reading_failure() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("Leitura do documento"), "{stderr}");
 }
+
+/// Cancela assim que a segunda lição começa a compilar.
+#[test]
+#[ignore = "exige Pandoc, Typst e pdftotext"]
+fn ca08_cancelling_keeps_old_pdf_and_discards_intermediates() {
+    use course_pdf::{
+        convert, CancelToken, Error, LopdfMerger, Overwrite, Progress, Request, SearchFolders,
+        Settings, Toolchain, Tools,
+    };
+    let session = Session::new();
+    fs::write(session.path("curso.pdf"), "antigo").unwrap();
+    let settings = Settings {
+        keep_intermediates: true,
+        ..Settings::default()
+    };
+    let cancel = CancelToken::default();
+    let folders = SearchFolders::from_environment();
+    let toolchain = Toolchain::locate(&settings, &folders, &cancel).unwrap();
+    let request = Request {
+        source: fixture("referencia"),
+        destination: session.path("curso.pdf"),
+        overwrite: Overwrite::Authorized,
+    };
+    let tools = Tools {
+        converter: &toolchain.pandoc,
+        typesetter: &toolchain.typst,
+        merger: &LopdfMerger,
+    };
+    let cancel_at_second = |progress| {
+        if matches!(progress, Progress::Lesson { position: 2, .. }) {
+            cancel.cancel();
+        }
+    };
+    let report = convert(&request, &settings, tools, &cancel, &cancel_at_second);
+    assert!(matches!(report.outcome, Err(Error::Cancelled)));
+    assert_eq!(fs::read(session.path("curso.pdf")).unwrap(), b"antigo");
+    assert_eq!(fs::read_dir(session.folder.path()).unwrap().count(), 1);
+}

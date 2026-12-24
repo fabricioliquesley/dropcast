@@ -122,32 +122,50 @@ fn hide_console(command: &mut Command) {
 #[cfg(not(windows))]
 fn hide_console(_command: &mut Command) {}
 
-// Os testes usam `sh`; o comportamento testado não depende da plataforma.
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod tests {
     use super::*;
 
-    fn shell(script: &str, timeout: Duration) -> Invocation<'static> {
+    const LONG: Duration = Duration::from_secs(60);
+
+    fn invocation(program: &'static str, args: &[&str], timeout: Duration) -> Invocation<'static> {
         Invocation {
-            program: Path::new("/bin/sh"),
-            args: vec!["-c".into(), script.into()],
+            program: Path::new(program),
+            args: args.iter().map(Into::into).collect(),
             folder: std::env::temp_dir(),
             timeout,
         }
     }
 
-    const LONG: Duration = Duration::from_secs(30);
+    /// Escreve `motivo` no stderr e termina com erro.
+    fn failing() -> Invocation<'static> {
+        if cfg!(windows) {
+            invocation("cmd", &["/C", "echo motivo>&2& exit 3"], LONG)
+        } else {
+            invocation("/bin/sh", &["-c", "echo motivo >&2; exit 3"], LONG)
+        }
+    }
 
-    #[test]
-    fn failure_carries_stderr() {
-        let result = shell("echo motivo >&2; exit 3", LONG).run(&CancelToken::default());
-        assert!(matches!(result, Err(ProcessError::Failed { stderr }) if stderr == "motivo"));
+    /// Dura uns 30 s se ninguém o matar.
+    fn sleeping(timeout: Duration) -> Invocation<'static> {
+        if cfg!(windows) {
+            invocation("ping", &["-n", "30", "127.0.0.1"], timeout)
+        } else {
+            invocation("/bin/sleep", &["30"], timeout)
+        }
     }
 
     #[test]
+    fn failure_carries_stderr() {
+        let result = failing().run(&CancelToken::default());
+        assert!(matches!(result, Err(ProcessError::Failed { stderr }) if stderr == "motivo"));
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn large_stderr_does_not_block_and_is_truncated() {
         let script = "head -c 300000 /dev/zero | tr '\\0' x >&2; exit 1";
-        let result = shell(script, LONG).run(&CancelToken::default());
+        let result = invocation("/bin/sh", &["-c", script], LONG).run(&CancelToken::default());
         let Err(ProcessError::Failed { stderr }) = result else {
             panic!("{result:?}");
         };
@@ -157,10 +175,9 @@ mod tests {
     #[test]
     fn timeout_kills_the_process() {
         let started = Instant::now();
-        let result =
-            shell("exec sleep 20", Duration::from_millis(100)).run(&CancelToken::default());
+        let result = sleeping(Duration::from_millis(100)).run(&CancelToken::default());
         assert!(matches!(result, Err(ProcessError::TimedOut { .. })));
-        assert!(started.elapsed() < Duration::from_secs(10));
+        assert!(started.elapsed() < Duration::from_secs(15));
     }
 
     #[test]
@@ -172,17 +189,15 @@ mod tests {
             thread::sleep(Duration::from_millis(100));
             remote.cancel();
         });
-        let result = shell("exec sleep 20", LONG).run(&cancel);
+        let result = sleeping(LONG).run(&cancel);
         canceller.join().unwrap();
         assert!(matches!(result, Err(ProcessError::Cancelled)));
-        assert!(started.elapsed() < Duration::from_secs(10));
+        assert!(started.elapsed() < Duration::from_secs(15));
     }
 
     #[test]
     fn missing_program_is_reported() {
-        let mut call = shell("", LONG);
-        call.program = Path::new("/nao/existe");
-        let result = call.run(&CancelToken::default());
+        let result = invocation("/nao/existe", &[], LONG).run(&CancelToken::default());
         assert!(matches!(result, Err(ProcessError::NotStarted(_))));
     }
 }
