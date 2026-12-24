@@ -1,4 +1,4 @@
-# Conversor de Cursos
+# Dropcast
 
 App de bandeja (Windows 10/11) que transforma um curso em `.docx` em um único PDF:
 uma abertura, quando houver, e uma lição para cada `Título 1`.
@@ -31,7 +31,7 @@ encontrar, informe o caminho no `config.toml`.
 
 ## Configuração
 
-“Abrir configurações” abre `%APPDATA%\dev.fls.conversorcursos\config.toml`, criado na
+“Abrir configurações” abre `%APPDATA%\dev.fls.dropcast\config.toml`, criado na
 primeira vez. O arquivo é lido a cada “Gerar PDF”; mudanças valem para a próxima
 conversão, sem reiniciar.
 
@@ -110,7 +110,7 @@ ui/                  HTML/CSS/JS puro; só desenha o estado recebido
 ```
 
 O log fica em `app.log`, na pasta de logs do app
-(`%LOCALAPPDATA%\dev.fls.conversorcursos\logs`), em JSON e sem títulos, caminhos ou
+(`%LOCALAPPDATA%\dev.fls.dropcast\logs`), em JSON e sem títulos, caminhos ou
 conteúdo do curso.
 
 ## Critérios de aceite

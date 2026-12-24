@@ -13,7 +13,7 @@ pub fn start(app: &AppHandle) {
             let subscriber = tracing_subscriber::fmt().json();
             let _ = subscriber.with_writer(Mutex::new(file)).try_init();
         }
-        Err(error) => eprintln!("conversor-cursos: sem arquivo de log: {error}"),
+        Err(error) => eprintln!("dropcast: sem arquivo de log: {error}"),
     }
 }
 

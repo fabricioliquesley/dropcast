@@ -166,7 +166,7 @@ pub fn quit(app: &AppHandle) {
     let handle = app.clone();
     app.dialog()
         .message("Uma conversão está em andamento. Deseja cancelá-la e sair?")
-        .title("Conversor de Cursos")
+        .title("Dropcast")
         .kind(MessageDialogKind::Warning)
         .buttons(buttons)
         .show(move |confirmed| {

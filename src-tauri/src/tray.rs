@@ -14,7 +14,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(app, &[&open, &separator, &quit])?;
 
     let mut builder = TrayIconBuilder::with_id("main")
-        .tooltip("Conversor de Cursos")
+        .tooltip("Dropcast")
         .menu(&menu)
         // Clique esquerdo alterna o popover, direito abre o menu.
         .show_menu_on_left_click(false)

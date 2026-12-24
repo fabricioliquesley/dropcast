@@ -54,7 +54,7 @@ fn main() {
         .run(tauri::generate_context!());
 
     if let Err(err) = result {
-        eprintln!("conversor-cursos: falha ao executar: {err}");
+        eprintln!("dropcast: falha ao executar: {err}");
         std::process::exit(1);
     }
 }

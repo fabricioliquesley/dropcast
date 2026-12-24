@@ -1,4 +1,4 @@
-# Configuração do conversor de cursos. Vale a partir da próxima conversão.
+# Configuração do Dropcast. Vale a partir da próxima conversão.
 # Escreva caminhos completos entre aspas simples: 'C:\Cursos\meu-template.typ'
 
 # Template Typst personalizado. Vazio usa o template padrão.

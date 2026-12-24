@@ -1,5 +1,5 @@
 [package]
-name = "conversor-cursos"
+name = "dropcast"
 description = "Converte cursos em DOCX para PDF a partir da bandeja do sistema"
 version.workspace = true
 edition.workspace = true

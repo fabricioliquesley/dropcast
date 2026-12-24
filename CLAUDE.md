@@ -4,7 +4,7 @@ este arquivo vence no COMO.
 
 ## Projeto
 
-Conversor de cursos DOCX → PDF. App desktop de bandeja (Tauri 2, Rust, Windows),
+Dropcast: conversor de cursos DOCX → PDF. App desktop de bandeja (Tauri 2, Rust, Windows),
 baseado no File Peek. Fluxo: `.docx` → Pandoc (AST JSON + mídias) → divisão por
 `Título 1` → Typst (um PDF por parte) → merge com `lopdf` → publicação atômica.
 
