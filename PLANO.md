@@ -36,4 +36,4 @@ Cada etapa termina com algo executável e testável; a lógica fica no novo crat
 ## Etapa 6 — Aceite e documentação
 - Rodar CA-01…CA-12 no Windows; testar template personalizado (CA-12).
 - README: convenção `Título 1`, instalação de Pandoc/Typst, campos do config, contrato do template, limites de fidelidade.
-- Renomear o app (File Peek → nome final) e ajustar bundle msi/nsis.
+- Renomear o app (File Peek → Dropcast) e ajustar bundle msi/nsis.

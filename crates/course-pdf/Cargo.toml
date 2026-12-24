@@ -1,0 +1,15 @@
+[package]
+name = "course-pdf"
+description = "Converte um curso em DOCX em um único PDF, uma lição por parte"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+lopdf = { version = "0.36.0", default-features = false }
+serde_json = "1.0.157"
+tempfile = "3.27.0"
+thiserror.workspace = true
+toml = "1.0.7"
+tracing = "0.1.45"

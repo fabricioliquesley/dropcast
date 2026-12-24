@@ -1,0 +1,15 @@
+# Configuração do Dropcast. Vale a partir da próxima conversão.
+# Escreva caminhos completos entre aspas simples: 'C:\Cursos\meu-template.typ'
+
+# Template Typst personalizado. Vazio usa o template padrão.
+template = ''
+
+# Guarda Markdown, mídias, arquivos Typst e PDFs por parte ao lado do PDF final.
+reter_intermediarios = false
+
+# Executáveis. Vazio detecta a instalação automaticamente.
+pandoc = ''
+typst = ''
+
+# Tempo máximo de cada chamada ao Pandoc ou ao Typst.
+tempo_limite_segundos = 300

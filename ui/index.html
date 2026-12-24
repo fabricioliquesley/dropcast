@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>File Peek</title>
+    <title>Dropcast</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="main.js" defer></script>
   </head>
   <body>
     <main class="panel" id="panel">
       <header class="header" data-tauri-drag-region>
-        <span class="header-title" data-tauri-drag-region>File Peek</span>
+        <span class="header-title" data-tauri-drag-region>Dropcast</span>
         <button class="icon-button" id="close" type="button" aria-label="Fechar (Esc)" title="Fechar (Esc)">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
         </button>
@@ -22,61 +22,53 @@
           <div class="dropzone-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
           </div>
-          <p class="dropzone-title">Arraste um arquivo para cá</p>
+          <p class="dropzone-title">Arraste um .docx para cá</p>
           <p class="dropzone-sub">ou</p>
-          <button class="button button-primary" id="pick" type="button">Selecionar arquivo</button>
+          <button class="button button-primary" id="pick" type="button">Selecionar curso</button>
         </div>
-        <p class="footnote">Só os metadados e os primeiros bytes são lidos.</p>
+        <p class="footnote">Cada “Título 1” do Word inicia uma lição.</p>
       </section>
 
-      <section class="view" id="details-view" hidden>
+      <section class="view" id="file-view" hidden>
         <div class="file-head">
-          <div class="badge" id="badge" aria-hidden="true"></div>
+          <div class="badge" aria-hidden="true">DOCX</div>
           <div class="file-head-text">
             <h1 class="file-name" id="file-name"></h1>
-            <p class="file-kind" id="file-kind"></p>
+            <p class="file-folder" id="file-folder"></p>
           </div>
         </div>
 
-        <p class="warning" id="warning" role="status" hidden></p>
+        <div class="status" id="status" role="status" aria-live="polite">
+          <div class="progress" id="progress" aria-hidden="true"></div>
+          <p class="status-title" id="status-title"></p>
+          <p class="status-text" id="status-text"></p>
+          <p class="status-notice" id="status-notice"></p>
+          <details class="details" id="details">
+            <summary>Ver detalhes</summary>
+            <pre class="details-text" id="details-text" tabindex="0"></pre>
+            <button class="button button-ghost button-small" id="copy" type="button">Copiar detalhes</button>
+          </details>
+        </div>
 
-        <dl class="props">
-          <div class="prop">
-            <dt>Tamanho</dt>
-            <dd><span id="size"></span><span class="sub" id="size-exact"></span></dd>
-          </div>
-          <div class="prop">
-            <dt>Tipo MIME</dt>
-            <dd class="mono" id="mime"></dd>
-          </div>
-          <div class="prop">
-            <dt>Extensão</dt>
-            <dd id="extension"></dd>
-          </div>
-          <div class="prop">
-            <dt>Detectado</dt>
-            <dd id="source"></dd>
-          </div>
-          <div class="prop">
-            <dt>Modificado</dt>
-            <dd id="modified"></dd>
-          </div>
-          <div class="prop prop-stacked">
-            <dt>Local</dt>
-            <dd class="mono path" id="path"></dd>
-          </div>
-        </dl>
-
-        <div class="actions">
-          <button class="button button-ghost" id="clear" type="button">Limpar</button>
-          <button class="button button-primary" id="pick-again" type="button">Escolher outro…</button>
+        <div class="actions" id="ready-actions">
+          <button class="button button-ghost" id="change" type="button">Trocar…</button>
+          <button class="button button-primary" id="generate" type="button">Gerar PDF</button>
+        </div>
+        <div class="actions" id="running-actions">
+          <button class="button button-ghost" id="cancel" type="button">Cancelar</button>
+        </div>
+        <div class="actions" id="done-actions">
+          <button class="button button-ghost" id="open-folder" type="button">Abrir pasta de destino</button>
+          <button class="button button-primary" id="open-pdf" type="button">Abrir PDF</button>
         </div>
       </section>
 
-      <div class="drop-overlay" aria-hidden="true">
-        <span>Solte para inspecionar</span>
-      </div>
+      <footer class="footer">
+        <button class="link-button" id="open-config" type="button">Abrir configurações</button>
+        <button class="link-button" id="clear" type="button">Novo curso</button>
+      </footer>
 
+      <div class="drop-overlay" aria-hidden="true"><span>Solte para selecionar</span></div>
       <p class="toast" id="toast" role="alert" hidden></p>
     </main>
   </body>

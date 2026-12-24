@@ -2,7 +2,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
+mod conversion;
+mod logging;
 mod popover;
+mod session;
 mod tray;
 
 use tauri::WindowEvent;
@@ -18,12 +21,22 @@ fn main() {
             popover::show(app, None);
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .manage(conversion::SharedSession::default())
         .invoke_handler(tauri::generate_handler![
-            commands::inspect_path,
+            commands::current_view,
+            commands::select_paths,
             commands::pick_file,
+            commands::clear_file,
+            commands::generate_pdf,
+            commands::cancel_conversion,
+            commands::open_pdf,
+            commands::open_folder,
+            commands::open_config,
             commands::hide_window,
         ])
         .setup(move |app| {
+            logging::start(app.handle());
             popover::create(app.handle())?;
             tray::create(app.handle())?;
             if show_on_start {
@@ -41,7 +54,7 @@ fn main() {
         .run(tauri::generate_context!());
 
     if let Err(err) = result {
-        eprintln!("file-peek: falha ao executar: {err}");
+        eprintln!("dropcast: falha ao executar: {err}");
         std::process::exit(1);
     }
 }

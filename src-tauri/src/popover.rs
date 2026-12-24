@@ -15,7 +15,7 @@ const MARGIN: f64 = 12.0;
 
 pub fn create(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("index.html".into()))
-        .title("File Peek")
+        .title("Dropcast")
         .inner_size(WIDTH, HEIGHT)
         .resizable(false)
         .maximizable(false)
@@ -46,14 +46,14 @@ pub fn show(app: &AppHandle, anchor: Option<PhysicalPosition<f64>>) {
         return;
     };
     if let Err(err) = reveal(&window, anchor) {
-        eprintln!("file-peek: não foi possível mostrar a janela: {err}");
+        eprintln!("dropcast: não foi possível mostrar a janela: {err}");
     }
 }
 
 pub fn hide(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(LABEL) {
         if let Err(err) = window.hide() {
-            eprintln!("file-peek: não foi possível esconder a janela: {err}");
+            eprintln!("dropcast: não foi possível esconder a janela: {err}");
         }
     }
 }

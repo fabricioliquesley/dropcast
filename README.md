@@ -1,72 +1,131 @@
-# File Peek
+# Dropcast
 
-App que vive na bandeja do sistema (Windows 10/11). Um clique no ícone abre um
-popover logo abaixo dele para inspecionar um arquivo: nome, tipo MIME, tamanho, data de modificação e caminho.
-Lê só os metadados e os primeiros 8 KiB do arquivo.
+App de bandeja (Windows 10/11) que transforma um curso em `.docx` em um único PDF:
+uma abertura, quando houver, e uma lição para cada `Título 1`.
 
-Stack: **Tauri 2** (Rust + webview do sistema), UI em HTML/CSS/JS puro, sem Node.
+Fluxo: DOCX → Pandoc (AST JSON e mídias) → divisão → Typst (um PDF por parte) →
+consolidação → publicação atômica.
 
-## Estrutura
+## Preparar o documento no Word
 
-```
-Cargo.toml                  workspace
-crates/file-info/           lógica de metadados (sem UI, testável em qualquer máquina)
-  src/lib.rs                inspect(), FileInfo, FileInfoError
-  src/size.rs               formatação de tamanho (+ testes)
-  src/detect.rs             detecção de tipo: magic bytes → extensão → heurística de texto (+ testes)
-src-tauri/                  app desktop
-  src/main.rs               builder, plugins, single-instance, --show
-  src/popover.rs            criação, posicionamento e mostrar/esconder do popover
-  src/tray.rs               ícone e menu da bandeja
-  src/commands.rs           comandos chamados pela UI
-  capabilities/default.json permissões da webview
-  tauri.conf.json           configuração e empacotamento
-  icons/                    ícones (gerados; troque com `cargo tauri icon arquivo.png`)
-ui/                         index.html, styles.css, main.js
-```
+- Aplique o estilo **Título 1** ao título de cada lição (Página Inicial › Estilos).
+  Negrito ou letra maior não contam. Sem nenhum `Título 1`, nada é gerado.
+- O que vem antes do primeiro `Título 1` vira a abertura, sem número. Isso inclui a
+  capa com os estilos Título e Subtítulo.
+- Linhas vazias com o estilo `Título 1` são ignoradas.
+- Digite a numeração no próprio título (`Lição 01 — Instalação`). Veja os limites
+  abaixo sobre a numeração automática.
 
-## Dependências de sistema
+## Instalar Pandoc e Typst
 
-Só Windows 10/11 é suportado por enquanto.
-
-- [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
-  com a carga de trabalho "Desenvolvimento para desktop com C++".
-- WebView2: já vem no Windows 11 e no Windows 10 atualizado. O instalador baixa se faltar.
-- Rust com o toolchain MSVC: `rustup default stable-msvc`.
+As duas ferramentas são instaladas à parte:
 
 ```sh
-# Rust 1.80+ (https://rustup.rs) e o CLI do Tauri:
-cargo install tauri-cli --version "^2.13" --locked
+winget install --id JohnMacFarlane.Pandoc
+winget install --id Typst.Typst
 ```
 
-## Rodar e testar
+Versões testadas: Pandoc 3.15 e Typst 0.15.1. O app procura no `PATH` e nos locais
+comuns do Windows (instalador do Pandoc, WinGet, Scoop, Chocolatey e Cargo). Se não
+encontrar, informe o caminho no `config.toml`.
 
-```sh
-cargo test -p file-info    # testes da lógica; não precisa de WebKit/GTK
-cargo tauri dev            # app em modo dev, recarrega ao salvar a UI
-```
+## Configuração
 
-O app inicia só com o ícone na bandeja. Para abrir o popover já na inicialização,
-passe `--show` (ex.: `cargo tauri dev -- -- --show`).
+“Abrir configurações” abre `%APPDATA%\dev.fls.dropcast\config.toml`, criado na
+primeira vez. O arquivo é lido a cada “Gerar PDF”; mudanças valem para a próxima
+conversão, sem reiniciar.
 
-## Gerar instaladores
+| Campo | Padrão | Uso |
+|---|---|---|
+| `template` | `''` (incluído) | Caminho completo de um template `.typ` |
+| `reter_intermediarios` | `false` | Guarda Markdown, mídias, Typst e PDFs por parte |
+| `pandoc` | `''` (detectar) | Caminho completo do `pandoc.exe` |
+| `typst` | `''` (detectar) | Caminho completo do `typst.exe` |
+| `tempo_limite_segundos` | `300` | Limite de cada chamada ao Pandoc ou ao Typst |
 
-```sh
-cargo tauri build
-```
+Use aspas simples nos caminhos: `'C:\Cursos\meu.typ'`. Com aspas duplas, a `\` teria
+de ser duplicada.
 
-Os artefatos ficam em `target/release/bundle/`:
+Com a retenção ativa, cada execução cria uma pasta ao lado do PDF, como
+`curso-intermediarios-001`. Se a conversão falhar, o nome termina em `-incompleto`.
+Ao cancelar, nada é guardado.
 
-| Formato | Pasta |
+## Template
+
+Copie [`crates/course-pdf/assets/template.typ`](crates/course-pdf/assets/template.typ)
+e aponte `template` para a cópia. O arquivo deve definir a função `parte`, chamada uma
+vez para cada parte:
+
+| Parâmetro | Valor |
 |---|---|
-| `.msi` (WiX) | `bundle/msi/` |
-| `.exe` (NSIS, instala por usuário, sem admin) | `bundle/nsis/` |
+| `tipo` | `"abertura"` ou `"lição"` |
+| `titulo` | Texto original do `Título 1`, ou `none` na abertura |
+| `posicao` | Número da lição a partir de 1, ou `none` na abertura |
+| `conteudo` (posicional) | Conteúdo da parte |
 
-- WiX e NSIS são baixados automaticamente pelo Tauri na primeira build.
-- Para só um formato: `cargo tauri build --bundles nsis` (ou `msi`).
-- Sem assinatura de código, o Windows SmartScreen vai avisar na instalação.
+- O título já está em `conteudo`, como título de nível 1. Estilize-o com
+  `show heading.where(level: 1)`; escrever `titulo` no corpo o duplicaria.
+- O template precisa ser um único arquivo: ele é copiado para a pasta de trabalho, e
+  imagens ou importações relativas a ele não são encontradas.
+- A redução de imagens largas é feita pelo template padrão. Mantenha essa regra na cópia.
 
-## Limitações conhecidas
+[`exemplos/template-ca12.typ`](exemplos/template-ca12.typ) é um exemplo pronto, com
+visual bem diferente do padrão. Serve para conferir o CA-12.
 
-- Windows 10: cantos retos (o arredondamento nativo só existe no Windows 11).
-- Linux e macOS: sem suporte por ora; o foco é o Windows.
+## Limites de fidelidade
+
+- **Numeração automática do Word** (listas multinível ligadas ao `Título 1`) não vai
+  para o PDF, porque o Pandoc a descarta. Números digitados são preservados.
+- Fontes, margens, cores e paginação vêm do template, não do Word.
+- Links para outra lição viram texto comum. Links dentro da lição e externos funcionam.
+- Imagens em formatos que o Typst não lê, como EMF e WMF, interrompem a conversão com
+  a indicação da lição. Troque-as por PNG, JPEG ou SVG.
+- Caixas de texto, células mescladas e quebras manuais de página não têm garantia.
+- Não há sumário consolidado; a contagem de páginas recomeça em cada parte.
+
+## Desenvolvimento
+
+Requer Rust (toolchain MSVC), Microsoft C++ Build Tools e WebView2.
+
+```sh
+cargo test --workspace                                    # sem Pandoc nem Typst
+cargo test -p course-pdf --test aceite -- --ignored       # aceite; ver abaixo
+cargo clippy --workspace --all-targets -- -D warnings
+cargo run -p course-pdf --bin course-pdf-cli -- curso.docx curso.pdf
+
+cargo install tauri-cli --version "^2.13" --locked
+cargo tauri dev -- -- --show                              # abre já com a gaveta
+cargo tauri build                                         # .msi e .exe em target/release/bundle
+```
+
+O instalador não é assinado, então o SmartScreen do Windows avisa na instalação.
+
+Os testes de aceite usam Pandoc, Typst e `pdftotext` (Poppler) reais no `PATH`. A CLI
+aceita `--config config.toml` e `--substituir`; sem esta, nunca troca um PDF existente.
+
+```
+crates/course-pdf/   pipeline, sem UI (e o binário course-pdf-cli)
+src-tauri/           bandeja, diálogos, comandos e estado da gaveta (session.rs)
+ui/                  HTML/CSS/JS puro; só desenha o estado recebido
+```
+
+O log fica em `app.log`, na pasta de logs do app
+(`%LOCALAPPDATA%\dev.fls.dropcast\logs`), em JSON e sem títulos, caminhos ou
+conteúdo do curso.
+
+## Critérios de aceite
+
+| CA | Automatizado | Passo manual no Windows |
+|---|---|---|
+| 01, 02, 03 | `tests/aceite.rs` | — |
+| 04 | `intake.rs` (doctest) | Arrastar dois arquivos: aviso, nada é selecionado |
+| 05 | `aceite.rs`, `config.rs`, `deps.rs` | — |
+| 06 | — | Fechar a gaveta durante a conversão e reabrir pela bandeja |
+| 07 | `aceite.rs`, `pipeline_tests.rs` | “Ver detalhes” › “Copiar detalhes” e colar |
+| 08 | `aceite.rs`, `process.rs`, `pipeline_tests.rs`, `session.rs` | Cancelar com PDF existente no destino |
+| 09 | `aceite.rs`, `pipeline_tests.rs`, `retention.rs` | — |
+| 10 | `config.rs` | Editar o `config.toml` durante uma conversão |
+| 11 | `aceite.rs`, `publish.rs` | Recusar e aceitar a substituição no “Salvar como” |
+| 12 | `aceite.rs` | Apontar `template` para `exemplos/template-ca12.typ` e comparar com o PDF padrão |
+
+Confira também “Sair” na bandeja durante uma conversão, que deve pedir confirmação.
