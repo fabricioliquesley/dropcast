@@ -6,7 +6,7 @@ use std::thread;
 
 use course_pdf::{
     convert, ensure_config_exists, suggested_pdf, with_pdf_extension, Error, LopdfMerger,
-    Overwrite, Progress, Request, SearchFolders, Settings, Stage, Toolchain, Tools,
+    Overwrite, Progress, Request, Settings, Stage, ToolSource, Toolchain, Tools,
 };
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
@@ -80,8 +80,8 @@ struct Prepared {
 /// Valida tudo antes de pedir o destino. `None` se o usuário desistir de salvar.
 fn prepare(app: &AppHandle, job: &Job) -> Result<Option<Prepared>, Error> {
     let settings = Settings::load(&config_file(app)?)?;
-    let folders = SearchFolders::from_environment();
-    let toolchain = Toolchain::locate(&settings, &folders, &job.cancel)?;
+    let source = ToolSource::system_path();
+    let toolchain = Toolchain::locate(&settings, &source, &job.cancel)?;
     update(app, |session| {
         session.set_step("Escolha onde salvar".into())
     });
