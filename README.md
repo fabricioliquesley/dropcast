@@ -6,6 +6,14 @@ uma abertura, quando houver, e uma lição para cada `Título 1`.
 Fluxo: DOCX → Pandoc (AST JSON e mídias) → divisão → Typst (um PDF por parte) →
 consolidação → publicação atômica.
 
+## Baixar e instalar
+
+Na [versão mais recente](https://github.com/fabricioliquesley/dropcast/releases/latest),
+baixe o `.exe` e execute-o. O `.msi` é a alternativa para instalar em toda a máquina. O
+Pandoc e o Typst já vêm incluídos; não é preciso instalar mais nada.
+
+O instalador não é assinado, então o SmartScreen do Windows avisa na instalação.
+
 ## Preparar o documento no Word
 
 - Aplique o estilo **Título 1** ao título de cada lição (Página Inicial › Estilos).
@@ -118,8 +126,6 @@ em `src-tauri/ferramentas/`, fora do Git. O `.msi` e o `.exe` saem em
 `target/release/bundle`. Sem o `--config`, o build gera só o executável, para nunca
 produzir um instalador sem as ferramentas.
 
-O instalador não é assinado, então o SmartScreen do Windows avisa na instalação.
-
 ### Publicar uma versão
 
 Com a versão nova em `Cargo.toml` e `src-tauri/tauri.conf.json`, já na `main`:
@@ -131,13 +137,16 @@ git push origin v1.1.0
 
 O workflow [`release.yml`](.github/workflows/release.yml) confere a tag, roda os testes
 (inclusive os de aceite, com as ferramentas distribuídas) e publica a Release com os
-instaladores e o código-fonte do Pandoc. PRs que mudam o empacotamento passam pelas
-mesmas etapas, sem publicar.
+instaladores. PRs que mudam o empacotamento passam pelas mesmas etapas, sem publicar.
+
+O código-fonte do Pandoc, que a GPL obriga a oferecer, fica em uma Release própria,
+`fontes-pandoc-<versão>`. O workflow a cria quando ela ainda não existe. Não a apague
+enquanto houver um instalador publicado com essa versão do Pandoc.
 
 ### Atualizar o Pandoc ou o Typst
 
 1. Troque versão e SHA-256 em `scripts/baixar-ferramentas.ps1` e a versão em
-   `src-tauri/LICENCAS.txt` e neste README.
+   `src-tauri/LICENCAS.txt` (também no link `fontes-pandoc-`) e neste README.
 2. No caso do Pandoc, atualize também `scripts/baixar-fontes-pandoc.sh` e
    `scripts/fontes-pandoc/`. As versões das bibliotecas vêm do `cabal freeze` no log do
    build oficial para Windows; o GitHub apaga esses logs depois de um tempo.
@@ -161,7 +170,7 @@ conteúdo do curso.
 |---|---|---|
 | 01, 02, 03 | `tests/aceite.rs` | — |
 | 04 | `intake.rs` (doctest) | Arrastar dois arquivos: aviso, nada é selecionado |
-| 05 | `aceite.rs`, `config.rs`, `deps.rs` | — |
+| 05 | `aceite.rs`, `config.rs`, `deps.rs` | Renomear `ferramentas\typst.exe` e converter; depois, pôr um caminho inválido em `pandoc` |
 | 06 | — | Fechar a gaveta durante a conversão e reabrir pela bandeja |
 | 07 | `aceite.rs`, `pipeline_tests.rs` | “Ver detalhes” › “Copiar detalhes” e colar |
 | 08 | `aceite.rs`, `process.rs`, `pipeline_tests.rs`, `session.rs` | Cancelar com PDF existente no destino |
@@ -169,5 +178,11 @@ conteúdo do curso.
 | 10 | `config.rs` | Editar o `config.toml` durante uma conversão |
 | 11 | `aceite.rs`, `publish.rs` | Recusar e aceitar a substituição no “Salvar como” |
 | 12 | `aceite.rs` | Apontar `template` para `exemplos/template-ca12.typ` e comparar com o PDF padrão |
+| 13 | `aceite.rs`, com as ferramentas distribuídas (`release.yml`) | Em um Windows sem Pandoc nem Typst, instalar, desligar a rede e converter `referencia.docx`; com o `.exe` e com o `.msi` |
+| 14 | `deps.rs` | Com outras versões no `PATH`, converter; depois, indicar uma delas no `config.toml` e converter de novo |
+| 15 | `config.rs` | Instalar por cima da versão anterior com o `config.toml` editado; depois, desinstalar e conferir que só a pasta `ferramentas` do app sumiu |
+| 16 | — | Procurar `LICENCAS.txt` e `ferramentas\licencas` na pasta instalada; na Release, as versões incluídas e o link para o código-fonte do Pandoc |
+
+O `referencia.docx` está em `crates/course-pdf/tests/fixtures/`.
 
 Confira também “Sair” na bandeja durante uma conversão, que deve pedir confirmação.
