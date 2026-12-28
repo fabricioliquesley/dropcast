@@ -2,3 +2,4 @@
 /src-tauri/gen
 __pycache__/
 /dist
+/src-tauri/ferramentas

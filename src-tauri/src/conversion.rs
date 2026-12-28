@@ -6,7 +6,7 @@ use std::thread;
 
 use course_pdf::{
     convert, ensure_config_exists, suggested_pdf, with_pdf_extension, Error, LopdfMerger,
-    Overwrite, Progress, Request, SearchFolders, Settings, Stage, Toolchain, Tools,
+    Overwrite, Progress, Request, Settings, Stage, ToolSource, Toolchain, Tools,
 };
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
@@ -16,6 +16,9 @@ use crate::session::{Job, Session};
 
 /// Leva a `View` atual para a UI a cada mudança.
 const VIEW_EVENT: &str = "view-changed";
+
+/// Pasta das ferramentas incluídas, dentro dos recursos do app (RF-14).
+const BUNDLED_TOOLS: &str = "ferramentas";
 
 #[derive(Default)]
 pub struct SharedSession(Mutex<Session>);
@@ -51,6 +54,20 @@ pub fn config_file(app: &AppHandle) -> Result<PathBuf, Error> {
     Ok(path)
 }
 
+/// Ferramentas da instalação; em desenvolvimento elas não existem, e vale o `PATH`.
+fn tool_source(app: &AppHandle) -> Result<ToolSource, Error> {
+    if cfg!(debug_assertions) {
+        return Ok(ToolSource::system_path());
+    }
+    let resources = app.path().resource_dir().map_err(|e| Error::Io {
+        stage: Stage::Dependencies,
+        action: "localizar",
+        path: BUNDLED_TOOLS.into(),
+        source: std::io::Error::other(e),
+    })?;
+    Ok(ToolSource::Bundled(resources.join(BUNDLED_TOOLS)))
+}
+
 /// Inicia a conversão do arquivo selecionado em uma thread própria.
 pub fn start(app: &AppHandle) {
     if let Some(job) = update(app, Session::start) {
@@ -80,8 +97,8 @@ struct Prepared {
 /// Valida tudo antes de pedir o destino. `None` se o usuário desistir de salvar.
 fn prepare(app: &AppHandle, job: &Job) -> Result<Option<Prepared>, Error> {
     let settings = Settings::load(&config_file(app)?)?;
-    let folders = SearchFolders::from_environment();
-    let toolchain = Toolchain::locate(&settings, &folders, &job.cancel)?;
+    let source = tool_source(app)?;
+    let toolchain = Toolchain::locate(&settings, &source, &job.cancel)?;
     update(app, |session| {
         session.set_step("Escolha onde salvar".into())
     });

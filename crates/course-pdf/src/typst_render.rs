@@ -24,7 +24,7 @@ pub trait Typesetter {
     fn compile(&self, source: &Path, pdf: &Path, cancel: &CancelToken) -> Result<(), ProcessError>;
 }
 
-/// Typst instalado na máquina.
+/// Executável do Typst, incluído no app ou indicado no `config.toml`.
 #[derive(Debug, Clone)]
 pub struct Typst {
     pub program: PathBuf,

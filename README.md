@@ -16,18 +16,19 @@ consolidação → publicação atômica.
 - Digite a numeração no próprio título (`Lição 01 — Instalação`). Veja os limites
   abaixo sobre a numeração automática.
 
-## Instalar Pandoc e Typst
+## Pandoc e Typst
 
-As duas ferramentas são instaladas à parte:
+O app usa o Pandoc e o Typst da pasta `ferramentas`, ao lado do executável, e ignora
+outras cópias instaladas na máquina. Para usar outra versão, informe o caminho no
+`config.toml`.
 
-```sh
-winget install --id JohnMacFarlane.Pandoc
-winget install --id Typst.Typst
-```
+| Ferramenta incluída | Licença | Código-fonte |
+|---|---|---|
+| Pandoc 3.15 | GPL 2.0 ou posterior | [jgm/pandoc](https://github.com/jgm/pandoc/tree/3.15) |
+| Typst 0.15.1 | Apache 2.0 | [typst/typst](https://github.com/typst/typst/tree/v0.15.1) |
 
-Versões testadas: Pandoc 3.15 e Typst 0.15.1. O app procura no `PATH` e nos locais
-comuns do Windows (instalador do Pandoc, WinGet, Scoop, Chocolatey e Cargo). Se não
-encontrar, informe o caminho no `config.toml`.
+O instalador traz o `LICENCAS.txt` na pasta do app e os textos completos em
+`ferramentas\licencas`.
 
 ## Configuração
 
@@ -39,8 +40,8 @@ conversão, sem reiniciar.
 |---|---|---|
 | `template` | `''` (incluído) | Caminho completo de um template `.typ` |
 | `reter_intermediarios` | `false` | Guarda Markdown, mídias, Typst e PDFs por parte |
-| `pandoc` | `''` (detectar) | Caminho completo do `pandoc.exe` |
-| `typst` | `''` (detectar) | Caminho completo do `typst.exe` |
+| `pandoc` | `''` (incluído) | Caminho completo do `pandoc.exe` |
+| `typst` | `''` (incluído) | Caminho completo do `typst.exe` |
 | `tempo_limite_segundos` | `300` | Limite de cada chamada ao Pandoc ou ao Typst |
 
 Use aspas simples nos caminhos: `'C:\Cursos\meu.typ'`. Com aspas duplas, a `\` teria
@@ -85,7 +86,13 @@ visual bem diferente do padrão. Serve para conferir o CA-12.
 
 ## Desenvolvimento
 
-Requer Rust (toolchain MSVC), Microsoft C++ Build Tools e WebView2.
+Requer Rust (toolchain MSVC), Microsoft C++ Build Tools e WebView2. A CLI, os testes de
+aceite e o `cargo tauri dev` usam o Pandoc e o Typst do `PATH`:
+
+```sh
+winget install --id JohnMacFarlane.Pandoc
+winget install --id Typst.Typst
+```
 
 ```sh
 cargo test --workspace                                    # sem Pandoc nem Typst
@@ -95,8 +102,21 @@ cargo run -p course-pdf --bin course-pdf-cli -- curso.docx curso.pdf
 
 cargo install tauri-cli --version "^2.13" --locked
 cargo tauri dev -- -- --show                              # abre já com a gaveta
-cargo tauri build                                         # .msi e .exe em target/release/bundle
 ```
+
+### Gerar o instalador
+
+No Windows, em PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\baixar-ferramentas.ps1
+cargo tauri build --config src-tauri/tauri.bundle.conf.json
+```
+
+O script baixa os pacotes oficiais do Pandoc e do Typst, confere o SHA-256 e os extrai
+em `src-tauri/ferramentas/`, fora do Git. O `.msi` e o `.exe` saem em
+`target/release/bundle`. Sem o `--config`, o build gera só o executável, para nunca
+produzir um instalador sem as ferramentas.
 
 O instalador não é assinado, então o SmartScreen do Windows avisa na instalação.
 
