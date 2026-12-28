@@ -1,0 +1,13 @@
+CÓDIGO-FONTE DO PANDOC INCLUÍDO NO DROPCAST
+
+Este pacote acompanha o pandoc.exe distribuído com o Dropcast, que é o executável
+oficial, sem modificações. Ele contém:
+
+- o código-fonte do Pandoc, com os scripts de build (.github/workflows);
+- o das bibliotecas Haskell usadas no build, com suas licenças;
+- o do compilador GHC, cujas bibliotecas de base também vão no executável;
+- cabal.project.freeze, com as versões e opções exatas, copiado do log do build
+  oficial: https://github.com/jgm/pandoc/actions/runs/49979730660
+
+Para recompilar, extraia o Pandoc, copie o cabal.project.freeze para a raiz dele e
+siga o job "windows" de .github/workflows/release-candidate.yml.

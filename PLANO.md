@@ -93,7 +93,7 @@ Medido em um build de teste do `.exe` (NSIS, compilado no Linux): instalador de 
 - Pronto quando: todos os critérios estão mapeados a um teste ou passo manual, e a tag `v1.1.0` está publicada.
 
 ## Riscos
-- **Licença do Pandoc (GPL):** o app o executa como processo separado, o que em geral permite manter o Dropcast em MIT. Ainda assim, há obrigações ao redistribuir. O binário também embute bibliotecas Haskell, e o código-fonte do Pandoc não fixa as versões delas: o build oficial as resolve na hora e só as imprime no log do CI. Decidir na etapa 9 se a Release leva também essa lista e o código dessas bibliotecas.
+- **Licença do Pandoc (GPL):** o app o executa como processo separado, o que em geral permite manter o Dropcast em MIT. Ainda assim, há obrigações ao redistribuir. O binário também embute bibliotecas Haskell, e o código-fonte do Pandoc não fixa as versões delas: o build oficial as resolve na hora e só as imprime no log do CI. Por isso, a Release leva também essa lista e o código dessas bibliotecas e do GHC (`scripts/fontes-pandoc/`).
 - **Antivírus:** pode bloquear ou remover um executável incluído. A mensagem de erro deve orientar a reinstalação.
 - **WebView2:** se faltar, o instalador ainda o baixa. O CA-13 desliga a rede só depois da instalação.
 - **Atualização das ferramentas:** correções de segurança do Pandoc e do Typst passam a depender de uma nova versão do Dropcast. Atualizar é trocar versão e hash no script e rodar o aceite.
