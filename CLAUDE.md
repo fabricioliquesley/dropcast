@@ -11,8 +11,7 @@ baseado no File Peek. Fluxo: `.docx` → Pandoc (AST JSON + mídias) → divisã
 - `crates/course-pdf`: toda a lógica do pipeline. Não depende de UI nem de Tauri.
 - App Tauri: só UI, diálogos, eventos, bandeja e estado global. Sem regra de
   negócio.
-- Pandoc e Typst são executáveis externos, incluídos no instalador em versões
-  fixas (RF-14). Nunca os embuta no binário do app nem os versione no Git.
+- Pandoc e Typst são dependências externas, instaladas à parte. Nunca embuta.
 - Fora do escopo (PRD §8): Linux/macOS, lote/fila, prévia, tela de preferências,
   sumário consolidado, links entre lições. Não implemente.
 
@@ -161,9 +160,8 @@ Formato: `<tipo>(<escopo opcional>): <descrição>`
 - Nunca commite segredos, `.env`, binários de Pandoc/Typst nem artefatos
   gerados (`target/`, PDFs de saída, pastas de retenção).
 - Atualize o README quando comportamento, comandos ou setup mudarem. Conteúdo
-  exigido pelo PRD: convenção `Título 1`, versões incluídas de Pandoc/Typst e
-  suas licenças, campos do `config.toml`, contrato do template e limites de
-  fidelidade.
+  exigido pelo PRD: convenção `Título 1`, instalação de Pandoc/Typst, campos do
+  `config.toml`, contrato do template e limites de fidelidade.
 
 ## Ações destrutivas (exigem aprovação)
 

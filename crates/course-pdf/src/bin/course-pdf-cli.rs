@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use course_pdf::{
-    convert, single_docx, CancelToken, Error, LopdfMerger, Overwrite, Report, Request, Settings,
-    ToolSource, Toolchain, Tools,
+    convert, single_docx, CancelToken, Error, LopdfMerger, Overwrite, Report, Request,
+    SearchFolders, Settings, Toolchain, Tools,
 };
 
 const USAGE: &str =
@@ -45,7 +45,7 @@ fn run(arguments: Arguments) -> Result<Report, Error> {
         Some(path) => Settings::load(&path)?,
         None => Settings::default(),
     };
-    let toolchain = Toolchain::locate(&settings, &ToolSource::system_path(), &cancel)?;
+    let toolchain = Toolchain::locate(&settings, &SearchFolders::from_environment(), &cancel)?;
     let tools = Tools {
         converter: &toolchain.pandoc,
         typesetter: &toolchain.typst,

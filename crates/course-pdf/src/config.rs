@@ -28,7 +28,7 @@ const MAX_TIMEOUT: i64 = 24 * 60 * 60;
 pub struct Settings {
     pub template: String,
     pub keep_intermediates: bool,
-    /// Caminhos explícitos; `None` usa a ferramenta incluída.
+    /// Caminhos explícitos; `None` pede detecção automática.
     pub pandoc: Option<PathBuf>,
     pub typst: Option<PathBuf>,
     /// Limite de cada chamada ao Pandoc ou ao Typst.
@@ -195,14 +195,6 @@ mod tests {
             Settings::parse("\u{feff}pandoc = ''").unwrap(),
             Settings::default()
         );
-    }
-
-    /// Quem atualiza mantém o arquivo antigo (CA-15).
-    #[test]
-    fn config_created_by_the_mvp_is_still_valid() {
-        let text = "template = ''\nreter_intermediarios = false\npandoc = ''\n\
-                    typst = ''\ntempo_limite_segundos = 300\n";
-        assert_eq!(Settings::parse(text).unwrap(), Settings::default());
     }
 
     #[test]

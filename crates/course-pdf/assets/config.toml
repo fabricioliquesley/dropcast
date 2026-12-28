@@ -7,7 +7,7 @@ template = ''
 # Guarda Markdown, mídias, arquivos Typst e PDFs por parte ao lado do PDF final.
 reter_intermediarios = false
 
-# Executáveis. Vazio usa as versões incluídas no Dropcast.
+# Executáveis. Vazio detecta a instalação automaticamente.
 pandoc = ''
 typst = ''
 

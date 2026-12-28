@@ -250,8 +250,8 @@ fn malformed_docx_is_reported_as_a_reading_failure() {
 #[ignore = "exige Pandoc, Typst e pdftotext"]
 fn ca08_cancelling_keeps_old_pdf_and_discards_intermediates() {
     use course_pdf::{
-        convert, CancelToken, Error, LopdfMerger, Overwrite, Progress, Request, Settings,
-        ToolSource, Toolchain, Tools,
+        convert, CancelToken, Error, LopdfMerger, Overwrite, Progress, Request, SearchFolders,
+        Settings, Toolchain, Tools,
     };
     let session = Session::new();
     fs::write(session.path("curso.pdf"), "antigo").unwrap();
@@ -260,8 +260,8 @@ fn ca08_cancelling_keeps_old_pdf_and_discards_intermediates() {
         ..Settings::default()
     };
     let cancel = CancelToken::default();
-    let source = ToolSource::system_path();
-    let toolchain = Toolchain::locate(&settings, &source, &cancel).unwrap();
+    let folders = SearchFolders::from_environment();
+    let toolchain = Toolchain::locate(&settings, &folders, &cancel).unwrap();
     let request = Request {
         source: fixture("referencia"),
         destination: session.path("curso.pdf"),
