@@ -16,18 +16,14 @@ consolidação → publicação atômica.
 - Digite a numeração no próprio título (`Lição 01 — Instalação`). Veja os limites
   abaixo sobre a numeração automática.
 
-## Instalar Pandoc e Typst
+## Pandoc e Typst
 
-As duas ferramentas são instaladas à parte:
+O app usa o Pandoc e o Typst da pasta `ferramentas`, ao lado do executável, e ignora
+outras cópias instaladas na máquina. Para usar outra versão, informe o caminho no
+`config.toml`. Versões testadas: Pandoc 3.15 e Typst 0.15.1.
 
-```sh
-winget install --id JohnMacFarlane.Pandoc
-winget install --id Typst.Typst
-```
-
-Versões testadas: Pandoc 3.15 e Typst 0.15.1. O app procura no `PATH` e nos locais
-comuns do Windows (instalador do Pandoc, WinGet, Scoop, Chocolatey e Cargo). Se não
-encontrar, informe o caminho no `config.toml`.
+O instalador ainda não preenche essa pasta (etapa 8 do [`PLANO.md`](PLANO.md)). Até
+lá, copie `pandoc.exe` e `typst.exe` para ela.
 
 ## Configuração
 
@@ -39,8 +35,8 @@ conversão, sem reiniciar.
 |---|---|---|
 | `template` | `''` (incluído) | Caminho completo de um template `.typ` |
 | `reter_intermediarios` | `false` | Guarda Markdown, mídias, Typst e PDFs por parte |
-| `pandoc` | `''` (detectar) | Caminho completo do `pandoc.exe` |
-| `typst` | `''` (detectar) | Caminho completo do `typst.exe` |
+| `pandoc` | `''` (incluído) | Caminho completo do `pandoc.exe` |
+| `typst` | `''` (incluído) | Caminho completo do `typst.exe` |
 | `tempo_limite_segundos` | `300` | Limite de cada chamada ao Pandoc ou ao Typst |
 
 Use aspas simples nos caminhos: `'C:\Cursos\meu.typ'`. Com aspas duplas, a `\` teria
@@ -85,7 +81,13 @@ visual bem diferente do padrão. Serve para conferir o CA-12.
 
 ## Desenvolvimento
 
-Requer Rust (toolchain MSVC), Microsoft C++ Build Tools e WebView2.
+Requer Rust (toolchain MSVC), Microsoft C++ Build Tools e WebView2. A CLI, os testes de
+aceite e o `cargo tauri dev` usam o Pandoc e o Typst do `PATH`:
+
+```sh
+winget install --id JohnMacFarlane.Pandoc
+winget install --id Typst.Typst
+```
 
 ```sh
 cargo test --workspace                                    # sem Pandoc nem Typst
