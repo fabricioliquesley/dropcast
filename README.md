@@ -20,10 +20,15 @@ consolidação → publicação atômica.
 
 O app usa o Pandoc e o Typst da pasta `ferramentas`, ao lado do executável, e ignora
 outras cópias instaladas na máquina. Para usar outra versão, informe o caminho no
-`config.toml`. Versões testadas: Pandoc 3.15 e Typst 0.15.1.
+`config.toml`.
 
-O instalador ainda não preenche essa pasta (etapa 8 do [`PLANO.md`](PLANO.md)). Até
-lá, copie `pandoc.exe` e `typst.exe` para ela.
+| Ferramenta incluída | Licença | Código-fonte |
+|---|---|---|
+| Pandoc 3.15 | GPL 2.0 ou posterior | [jgm/pandoc](https://github.com/jgm/pandoc/tree/3.15) |
+| Typst 0.15.1 | Apache 2.0 | [typst/typst](https://github.com/typst/typst/tree/v0.15.1) |
+
+O instalador traz o `LICENCAS.txt` na pasta do app e os textos completos em
+`ferramentas\licencas`.
 
 ## Configuração
 
@@ -97,8 +102,21 @@ cargo run -p course-pdf --bin course-pdf-cli -- curso.docx curso.pdf
 
 cargo install tauri-cli --version "^2.13" --locked
 cargo tauri dev -- -- --show                              # abre já com a gaveta
-cargo tauri build                                         # .msi e .exe em target/release/bundle
 ```
+
+### Gerar o instalador
+
+No Windows, em PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\baixar-ferramentas.ps1
+cargo tauri build --config src-tauri/tauri.bundle.conf.json
+```
+
+O script baixa os pacotes oficiais do Pandoc e do Typst, confere o SHA-256 e os extrai
+em `src-tauri/ferramentas/`, fora do Git. O `.msi` e o `.exe` saem em
+`target/release/bundle`. Sem o `--config`, o build gera só o executável, para nunca
+produzir um instalador sem as ferramentas.
 
 O instalador não é assinado, então o SmartScreen do Windows avisa na instalação.
 
