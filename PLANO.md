@@ -62,7 +62,7 @@ Pacotes de partida, nas versões já testadas no MVP:
 | `pandoc-3.15-windows-x86_64.zip` | 46 MB | 251 MB | `e2a4ef90759932b574f4e4afcf624b7f8b9b14cbba8744e86266a9096d351247` |
 | `typst-x86_64-pc-windows-msvc.zip` (0.15.1) | 22 MB | 52 MB | `19ce3551153c2fe7ee9fa2f95208310c8f4d3209fedb699e0333faf8913f6736` |
 
-Medido em um build de teste do `.exe` (NSIS, compilado no Linux): instalador de 43 MiB e 308 MB em disco. Falta medir o `.msi`, no Windows.
+Estimativa: instalador perto de 70 MB e cerca de 300 MB em disco. Medir na etapa 8.
 
 ## Etapa 7 — Usar as ferramentas incluídas
 - Ajustar o `CLAUDE.md`: trocar "Nunca embuta" pela regra nova (incluir no instalador, nunca no Git) e tirar a ferramenta instalada à parte da descrição do projeto.
@@ -93,7 +93,7 @@ Medido em um build de teste do `.exe` (NSIS, compilado no Linux): instalador de 
 - Pronto quando: todos os critérios estão mapeados a um teste ou passo manual, e a tag `v1.1.0` está publicada.
 
 ## Riscos
-- **Licença do Pandoc (GPL):** o app o executa como processo separado, o que em geral permite manter o Dropcast em MIT. Ainda assim, há obrigações ao redistribuir. O binário também embute bibliotecas Haskell, e o código-fonte do Pandoc não fixa as versões delas: o build oficial as resolve na hora e só as imprime no log do CI. Decidir na etapa 9 se a Release leva também essa lista e o código dessas bibliotecas.
+- **Licença do Pandoc (GPL):** o app o executa como processo separado, o que em geral permite manter o Dropcast em MIT. Ainda assim, há obrigações ao redistribuir. O binário também embute bibliotecas Haskell; confirmar na etapa 8 o que o código-fonte oferecido precisa cobrir.
 - **Antivírus:** pode bloquear ou remover um executável incluído. A mensagem de erro deve orientar a reinstalação.
 - **WebView2:** se faltar, o instalador ainda o baixa. O CA-13 desliga a rede só depois da instalação.
 - **Atualização das ferramentas:** correções de segurança do Pandoc e do Typst passam a depender de uma nova versão do Dropcast. Atualizar é trocar versão e hash no script e rodar o aceite.
