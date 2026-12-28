@@ -92,18 +92,4 @@ jobs:
       - name: Criar a Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          {
-            echo "Baixe o \`.exe\` (só para o seu usuário) ou o \`.msi\` (para toda a máquina)."
-            echo "O instalador não é assinado, então o SmartScreen do Windows avisa na instalação."
-            echo
-            echo "**Ferramentas incluídas**"
-            tr -d '\r' < src-tauri/LICENCAS.txt | grep -E '^(Pandoc|Typst) [0-9.]+$' | sed 's/^/- /'
-            echo
-            echo "O arquivo \`-codigo-fonte.tar\` traz o código-fonte do Pandoc e das bibliotecas"
-            echo "embutidas nele, conforme a GPL. Não é necessário para usar o Dropcast."
-          } > notas.md
-          opcoes=(--verify-tag --title "Dropcast ${GITHUB_REF_NAME#v}" --notes-file notas.md)
-          if [[ "$GITHUB_REF_NAME" == *-rc.* ]]; then opcoes+=(--prerelease); fi
-          find artefatos -type f -print0 |
-            xargs -0 gh release create "$GITHUB_REF_NAME" "${opcoes[@]}"
+        run: ./scripts/publicar-release.sh "$GITHUB_REF_NAME" artefatos

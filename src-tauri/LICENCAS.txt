@@ -12,10 +12,9 @@ Textos:        ferramentas\licencas\pandoc\COPYING.rtf (licença)
                ferramentas\licencas\pandoc\COPYRIGHT.txt (avisos)
 Site:          https://pandoc.org
 Código-fonte:  https://github.com/jgm/pandoc/archive/refs/tags/3.15.tar.gz
-               Na página desta versão do Dropcast, o arquivo
-               "pandoc-3.15-codigo-fonte.tar" traz também o código das
-               bibliotecas embutidas no executável:
-               https://github.com/fabricioliquesley/dropcast/releases
+               O arquivo "pandoc-3.15-codigo-fonte.tar" traz também o código
+               das bibliotecas embutidas no executável:
+               https://github.com/fabricioliquesley/dropcast/releases/tag/fontes-pandoc-3.15
 
 ------------------------------------------------------------------------------
 Typst 0.15.1
