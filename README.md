@@ -120,6 +120,28 @@ produzir um instalador sem as ferramentas.
 
 O instalador não é assinado, então o SmartScreen do Windows avisa na instalação.
 
+### Publicar uma versão
+
+Com a versão nova em `Cargo.toml` e `src-tauri/tauri.conf.json`, já na `main`:
+
+```sh
+git tag v1.1.0          # ou v1.1.0-rc.1, para um pré-lançamento
+git push origin v1.1.0
+```
+
+O workflow [`release.yml`](.github/workflows/release.yml) confere a tag, roda os testes
+(inclusive os de aceite, com as ferramentas distribuídas) e publica a Release com os
+instaladores e o código-fonte do Pandoc. PRs que mudam o empacotamento passam pelas
+mesmas etapas, sem publicar.
+
+### Atualizar o Pandoc ou o Typst
+
+1. Troque versão e SHA-256 em `scripts/baixar-ferramentas.ps1` e a versão em
+   `src-tauri/LICENCAS.txt` e neste README.
+2. No caso do Pandoc, atualize também `scripts/baixar-fontes-pandoc.sh` e
+   `scripts/fontes-pandoc/`. As versões das bibliotecas vêm do `cabal freeze` no log do
+   build oficial para Windows; o GitHub apaga esses logs depois de um tempo.
+
 Os testes de aceite usam Pandoc, Typst e `pdftotext` (Poppler) reais no `PATH`. A CLI
 aceita `--config config.toml` e `--substituir`; sem esta, nunca troca um PDF existente.
 
