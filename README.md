@@ -161,7 +161,7 @@ conteúdo do curso.
 |---|---|---|
 | 01, 02, 03 | `tests/aceite.rs` | — |
 | 04 | `intake.rs` (doctest) | Arrastar dois arquivos: aviso, nada é selecionado |
-| 05 | `aceite.rs`, `config.rs`, `deps.rs` | — |
+| 05 | `aceite.rs`, `config.rs`, `deps.rs` | Renomear `ferramentas\typst.exe` e converter; depois, pôr um caminho inválido em `pandoc` |
 | 06 | — | Fechar a gaveta durante a conversão e reabrir pela bandeja |
 | 07 | `aceite.rs`, `pipeline_tests.rs` | “Ver detalhes” › “Copiar detalhes” e colar |
 | 08 | `aceite.rs`, `process.rs`, `pipeline_tests.rs`, `session.rs` | Cancelar com PDF existente no destino |
@@ -169,5 +169,11 @@ conteúdo do curso.
 | 10 | `config.rs` | Editar o `config.toml` durante uma conversão |
 | 11 | `aceite.rs`, `publish.rs` | Recusar e aceitar a substituição no “Salvar como” |
 | 12 | `aceite.rs` | Apontar `template` para `exemplos/template-ca12.typ` e comparar com o PDF padrão |
+| 13 | `aceite.rs`, com as ferramentas distribuídas (`release.yml`) | Em um Windows sem Pandoc nem Typst, instalar, desligar a rede e converter `referencia.docx`; com o `.exe` e com o `.msi` |
+| 14 | `deps.rs` | Com outras versões no `PATH`, converter; depois, indicar uma delas no `config.toml` e converter de novo |
+| 15 | `config.rs` | Instalar por cima da versão anterior com o `config.toml` editado; depois, desinstalar e conferir que só a pasta `ferramentas` do app sumiu |
+| 16 | — | Procurar `LICENCAS.txt` e `ferramentas\licencas` na pasta instalada; na Release, as versões incluídas e o código-fonte do Pandoc |
+
+O `referencia.docx` está em `crates/course-pdf/tests/fixtures/`.
 
 Confira também “Sair” na bandeja durante uma conversão, que deve pedir confirmação.
