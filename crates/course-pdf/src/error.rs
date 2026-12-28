@@ -61,6 +61,30 @@ impl fmt::Display for Tool {
     }
 }
 
+/// De onde veio o executável, que decide como o usuário corrige uma falha (RF-03).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ToolOrigin {
+    /// Caminho informado no `config.toml`.
+    Config,
+    /// Incluído na instalação do Dropcast.
+    Bundled,
+    /// Encontrado no `PATH`; só em desenvolvimento e na CLI.
+    SystemPath,
+}
+
+impl ToolOrigin {
+    fn advice(self, tool: Tool) -> String {
+        let field = tool.command_name();
+        match self {
+            Self::Config => format!("Verifique o campo `{field}` no config.toml."),
+            Self::Bundled => "Reinstale o Dropcast para corrigir.".to_owned(),
+            Self::SystemPath => {
+                format!("Instale-o no PATH ou informe o caminho em `{field}` no config.toml.")
+            }
+        }
+    }
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("{0}")]
@@ -76,11 +100,15 @@ pub enum Error {
     #[error("O config.toml não é um TOML válido.")]
     MalformedConfig { detail: String },
 
-    #[error("{tool} não foi encontrado. Instale-o ou informe o caminho em `{}` no config.toml.", .tool.command_name())]
-    MissingTool { tool: Tool },
+    #[error("{tool} não foi encontrado. {}", .origin.advice(*.tool))]
+    MissingTool { tool: Tool, origin: ToolOrigin },
 
-    #[error("{tool} não pôde ser executado. Verifique o campo `{}` no config.toml.", .tool.command_name())]
-    UnusableTool { tool: Tool, failure: ProcessError },
+    #[error("{tool} não pôde ser executado. {}", .origin.advice(*.tool))]
+    UnusableTool {
+        tool: Tool,
+        origin: ToolOrigin,
+        failure: ProcessError,
+    },
 
     #[error(
         "Nenhuma lição encontrada. No Word, aplique o estilo “Título 1” ao título de cada lição \

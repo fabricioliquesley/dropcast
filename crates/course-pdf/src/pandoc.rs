@@ -38,7 +38,7 @@ pub trait DocumentConverter {
     ) -> Result<(), ProcessError>;
 }
 
-/// Pandoc instalado na máquina.
+/// Executável do Pandoc, incluído no app ou indicado no `config.toml`.
 #[derive(Debug, Clone)]
 pub struct Pandoc {
     pub program: PathBuf,

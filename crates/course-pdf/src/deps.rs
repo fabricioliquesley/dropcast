@@ -6,47 +6,53 @@ use std::time::Duration;
 
 use crate::cancel::CancelToken;
 use crate::config::Settings;
-use crate::error::{Error, Tool};
+use crate::error::{Error, Tool, ToolOrigin};
 use crate::pandoc::Pandoc;
 use crate::process::{Invocation, ProcessError};
 use crate::typst_render::Typst;
 
 const PROBE_TIMEOUT: Duration = Duration::from_secs(20);
 
-/// Locais comuns de instalação no Windows: variável de ambiente e subpasta.
-///
-/// Um app aberto pela bandeja antes da instalação ainda tem o PATH antigo, então
-/// procurar só no PATH não basta.
-const WINDOWS_LOCATIONS: [(&str, &str); 7] = [
-    ("LOCALAPPDATA", "Pandoc"),
-    ("ProgramFiles", "Pandoc"),
-    ("LOCALAPPDATA", "Microsoft/WinGet/Links"),
-    ("ProgramFiles", "WinGet/Links"),
-    ("USERPROFILE", "scoop/shims"),
-    ("USERPROFILE", ".cargo/bin"),
-    ("ProgramData", "chocolatey/bin"),
-];
+/// Onde procurar uma ferramenta sem caminho explícito no `config.toml`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ToolSource {
+    /// Pasta das ferramentas incluídas no instalador (RF-14).
+    Bundled(PathBuf),
+    /// Pastas do `PATH`, para desenvolvimento e para a CLI.
+    SystemPath(Vec<PathBuf>),
+}
 
-/// Pastas onde procurar executáveis, em ordem de preferência.
-#[derive(Debug, Clone, Default)]
-pub struct SearchFolders(pub Vec<PathBuf>);
-
-impl SearchFolders {
-    /// PATH do processo, seguido dos locais comuns do Windows.
-    pub fn from_environment() -> Self {
+impl ToolSource {
+    /// Usa o `PATH` do processo.
+    pub fn system_path() -> Self {
         let path = env::var_os("PATH").unwrap_or_default();
-        let common = WINDOWS_LOCATIONS.iter().filter_map(|(variable, folder)| {
-            Some(PathBuf::from(env::var_os(variable)?).join(folder))
-        });
-        Self(env::split_paths(&path).chain(common).collect())
+        Self::SystemPath(env::split_paths(&path).collect())
     }
 
-    fn find(&self, tool: Tool) -> Option<PathBuf> {
+    fn origin(&self) -> ToolOrigin {
+        match self {
+            Self::Bundled(_) => ToolOrigin::Bundled,
+            Self::SystemPath(_) => ToolOrigin::SystemPath,
+        }
+    }
+
+    fn folders(&self) -> &[PathBuf] {
+        match self {
+            Self::Bundled(folder) => std::slice::from_ref(folder),
+            Self::SystemPath(folders) => folders,
+        }
+    }
+
+    /// Nunca recorre a outra origem: a versão usada mudaria sem aviso (RF-03).
+    fn find(&self, tool: Tool) -> Result<PathBuf, Error> {
         let file = format!("{}{}", tool.command_name(), env::consts::EXE_SUFFIX);
-        let candidates = self.0.iter().filter(|folder| folder.is_absolute());
-        candidates
+        let origin = self.origin();
+        self.folders()
+            .iter()
+            .filter(|folder| folder.is_absolute())
             .map(|folder| folder.join(&file))
             .find(|path| path.is_file())
+            .ok_or(Error::MissingTool { tool, origin })
     }
 }
 
@@ -64,19 +70,19 @@ impl Toolchain {
     /// Localiza as duas ferramentas e confirma que executam.
     pub fn locate(
         settings: &Settings,
-        folders: &SearchFolders,
+        source: &ToolSource,
         cancel: &CancelToken,
     ) -> Result<Self, Error> {
-        Self::locate_with(settings, folders, &|program| ask_version(program, cancel))
+        Self::locate_with(settings, source, &|program| ask_version(program, cancel))
     }
 
     fn locate_with(
         settings: &Settings,
-        folders: &SearchFolders,
+        source: &ToolSource,
         probe: Probe<'_>,
     ) -> Result<Self, Error> {
         let timeout = settings.timeout;
-        let locate = |tool| locate(tool, settings.explicit_path(tool), folders, probe);
+        let locate = |tool| locate(tool, settings.explicit_path(tool), source, probe);
         let program = locate(Tool::Pandoc)?;
         let pandoc = Pandoc { program, timeout };
         let program = locate(Tool::Typst)?;
@@ -88,17 +94,21 @@ impl Toolchain {
 fn locate(
     tool: Tool,
     explicit: Option<&Path>,
-    folders: &SearchFolders,
+    source: &ToolSource,
     probe: Probe<'_>,
 ) -> Result<PathBuf, Error> {
-    let found = explicit
-        .map(Path::to_path_buf)
-        .or_else(|| folders.find(tool));
-    let program = found.ok_or(Error::MissingTool { tool })?;
+    let (program, origin) = match explicit {
+        Some(path) => (path.to_path_buf(), ToolOrigin::Config),
+        None => (source.find(tool)?, source.origin()),
+    };
     match probe(&program) {
         Ok(()) => Ok(program),
         Err(ProcessError::Cancelled) => Err(Error::Cancelled),
-        Err(failure) => Err(Error::UnusableTool { tool, failure }),
+        Err(failure) => Err(Error::UnusableTool {
+            tool,
+            origin,
+            failure,
+        }),
     }
 }
 
@@ -123,22 +133,56 @@ mod tests {
         path
     }
 
-    fn locate_in(folder: &Path, settings: &Settings, probe: Probe<'_>) -> Result<Toolchain, Error> {
-        let folders = SearchFolders(vec![folder.to_path_buf()]);
-        Toolchain::locate_with(settings, &folders, probe)
+    fn locate_bundled(
+        folder: &Path,
+        settings: &Settings,
+        probe: Probe<'_>,
+    ) -> Result<Toolchain, Error> {
+        let source = ToolSource::Bundled(folder.to_path_buf());
+        Toolchain::locate_with(settings, &source, probe)
+    }
+
+    fn broken(_: &Path) -> Result<(), ProcessError> {
+        let stderr = "quebrado".to_owned();
+        Err(ProcessError::Failed { stderr })
     }
 
     #[test]
-    fn missing_tool_is_named_with_its_field() {
+    fn bundled_tools_are_used_without_configuration() {
+        let folder = tempfile::tempdir().unwrap();
+        let pandoc = install(folder.path(), "pandoc");
+        let typst = install(folder.path(), "typst");
+        let toolchain = locate_bundled(folder.path(), &Settings::default(), &|_| Ok(())).unwrap();
+        assert_eq!(toolchain.pandoc.program, pandoc);
+        assert_eq!(toolchain.typst.program, typst);
+    }
+
+    #[test]
+    fn missing_bundled_tool_asks_to_reinstall() {
         let folder = tempfile::tempdir().unwrap();
         install(folder.path(), "pandoc");
-        let error = locate_in(folder.path(), &Settings::default(), &|_| Ok(())).unwrap_err();
-        assert!(matches!(error, Error::MissingTool { tool: Tool::Typst }));
-        assert!(error.to_string().contains("`typst` no config.toml"));
+        let error = locate_bundled(folder.path(), &Settings::default(), &|_| Ok(())).unwrap_err();
+        assert!(matches!(
+            error,
+            Error::MissingTool {
+                tool: Tool::Typst,
+                origin: ToolOrigin::Bundled
+            }
+        ));
+        let message = error.to_string();
+        assert!(message.contains("Typst") && message.contains("Reinstale"));
+        assert!(!message.contains("config.toml"), "{message}");
     }
 
     #[test]
-    fn explicit_path_wins_over_detection() {
+    fn tool_missing_from_path_is_named_with_its_field() {
+        let source = ToolSource::SystemPath(Vec::new());
+        let error = Toolchain::locate_with(&Settings::default(), &source, &|_| Ok(())).unwrap_err();
+        assert!(error.to_string().contains("`pandoc` no config.toml"));
+    }
+
+    #[test]
+    fn explicit_path_wins_over_the_bundled_tool() {
         let folder = tempfile::tempdir().unwrap();
         install(folder.path(), "pandoc");
         let typst = install(folder.path(), "typst");
@@ -147,27 +191,29 @@ mod tests {
             pandoc: Some(custom.clone()),
             ..Settings::default()
         };
-        let toolchain = locate_in(folder.path(), &settings, &|_| Ok(())).unwrap();
+        let toolchain = locate_bundled(folder.path(), &settings, &|_| Ok(())).unwrap();
         assert_eq!(toolchain.pandoc.program, custom);
         assert_eq!(toolchain.typst.program, typst);
     }
 
     #[test]
-    fn tool_that_does_not_run_is_rejected() {
+    fn broken_bundled_tool_asks_to_reinstall() {
         let folder = tempfile::tempdir().unwrap();
         install(folder.path(), "pandoc");
-        let broken = |_: &Path| {
-            let stderr = "quebrado".to_owned();
-            Err(ProcessError::Failed { stderr })
-        };
-        let error = locate_in(folder.path(), &Settings::default(), &broken).unwrap_err();
-        assert!(matches!(
-            error,
-            Error::UnusableTool {
-                tool: Tool::Pandoc,
-                ..
-            }
-        ));
+        let error = locate_bundled(folder.path(), &Settings::default(), &broken).unwrap_err();
+        assert!(error.to_string().contains("Reinstale"), "{error}");
         assert!(error.details().contains("quebrado"));
+    }
+
+    #[test]
+    fn broken_explicit_tool_points_to_its_field() {
+        let folder = tempfile::tempdir().unwrap();
+        let settings = Settings {
+            pandoc: Some(install(folder.path(), "pandoc")),
+            ..Settings::default()
+        };
+        let error = locate_bundled(folder.path(), &settings, &broken).unwrap_err();
+        assert!(error.to_string().contains("campo `pandoc`"), "{error}");
+        assert!(!error.to_string().contains("Reinstale"), "{error}");
     }
 }
