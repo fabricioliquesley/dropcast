@@ -1,5 +1,5 @@
-Contexto e requisitos vêm do `PRD.md` e do `PLANO.md`. Leia os dois antes de
-começar. Se houver conflito com este arquivo, o PRD vence no O QUE construir;
+Contexto e requisitos vêm do `docs/PRD.md` e do `docs/PLANO.md`. Leia os dois antes
+de começar. Se houver conflito com este arquivo, o PRD vence no O QUE construir;
 este arquivo vence no COMO.
 
 ## Projeto
@@ -119,7 +119,7 @@ Formato: `<tipo>(<escopo opcional>): <descrição>`
 - Caminhos de falha também têm teste: ferramenta ausente, config inválida,
   timeout, compilação que falha em uma lição, cancelamento, docx malformado.
 - F.I.R.S.T.: rápidos, independentes, repetíveis, autoverificáveis, oportunos.
-- Os critérios CA-01…CA-12 são a definição de pronto; mapeie cada um a um teste
+- Os critérios CA-01…CA-16 são a definição de pronto; mapeie cada um a um teste
   ou a um passo manual documentado.
 
 ## Dependências e configuração
@@ -142,6 +142,9 @@ Formato: `<tipo>(<escopo opcional>): <descrição>`
 ## Estrutura
 
 - Siga as convenções do Cargo workspace e do Tauri 2.
+- Documentação e planejamento ficam em `docs/`: `PRD.md`, `PLANO.md` e, fora do Git,
+  `RETOMADA.md` (estado do trabalho e testes pendentes; leia ao retomar). Só o
+  `README.md` e este arquivo ficam na raiz.
 - Prefira módulos pequenos e focados (ex.: `split`, `typst_render`, `merge`,
   `publish`, `config`, `deps`, `cancel`) a arquivos gigantes.
 - A UI se comunica com o pipeline por comandos e eventos Tauri. Tarefas longas

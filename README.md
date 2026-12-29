@@ -158,6 +158,9 @@ aceita `--config config.toml` e `--substituir`; sem esta, nunca troca um PDF exi
 crates/course-pdf/   pipeline, sem UI (e o binário course-pdf-cli)
 src-tauri/           bandeja, diálogos, comandos e estado da gaveta (session.rs)
 ui/                  HTML/CSS/JS puro; só desenha o estado recebido
+exemplos/            template de exemplo, usado também no teste do CA-12
+scripts/             ferramentas incluídas, código-fonte do Pandoc e publicação
+docs/                requisitos (PRD.md) e plano por etapas (PLANO.md)
 ```
 
 O log fica em `app.log`, na pasta de logs do app
